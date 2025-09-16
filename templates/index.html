@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siber Güvenlik Denetleyicisi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 80%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 80px;
+            color: white;
+            position: relative;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #d4d4d8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -3px;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.8;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #7877c6, transparent);
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .tool-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 30px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        }
+
+        .tool-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(120, 119, 198, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(120, 119, 198, 0.2);
+        }
+
+        .tool-card h3 {
+            color: #ffffff;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            font-weight: 500;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: -0.3px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.2px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 1rem;
+            color: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(120, 119, 198, 0.5);
+            box-shadow: 0 0 0 3px rgba(120, 119, 198, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #7877c6 0%, #5a59a6 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(120, 119, 198, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #4ade80;
+        }
+
+        .result-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        .result-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .generated-password {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 500;
+            word-break: break-all;
+            position: relative;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+        }
+
+        .copy-btn {
+            background: rgba(120, 119, 198, 0.8);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(120, 119, 198, 1);
+            transform: translateY(-1px);
+        }
+
+        .strength-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .strength-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .strength-very-weak { background: #dc3545; }
+        .strength-weak { background: #fd7e14; }
+        .strength-medium { background: #ffc107; }
+        .strength-strong { background: #20c997; }
+        .strength-very-strong { background: #28a745; }
+
+        .hash-results {
+            display: grid;
+            gap: 10px;
+        }
+
+        .hash-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .hash-value {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            margin-right: 10px;
+        }
+
+        .password-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .password-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .password-info {
+            flex: 1;
+        }
+
+        .password-website {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .password-username {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+        }
+
+        .password-date {
+            color: #a0aec0;
+            font-size: 0.8rem;
+        }
+
+        .breach-item {
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .breach-name {
+            font-weight: 600;
+            color: #742a2a;
+            margin-bottom: 5px;
+        }
+
+        .breach-date {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .breach-description {
+            color: #4a5568;
+            line-height: 1.5;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 80px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+        }
+
+        @media (max-width: 768px) {
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Siber Güvenlik Denetleyicisi</h1>
+            <p>Güvenliğinizi artırmak için kapsamlı araçlar</p>
+        </div>
+
+        <div class="tools-grid">
+            <!-- Şifre Oluşturucu -->
+            <div class="tool-card">
+                <h3>Güvenli Şifre Oluşturucu</h3>
+                
+                <div class="form-group">
+                    <label for="passwordLength">Şifre Uzunluğu</label>
+                    <input type="range" id="passwordLength" class="form-control" min="8" max="128" value="16" oninput="document.getElementById('lengthValue').textContent = this.value">
+                    <span id="lengthValue">16</span> karakter
+                </div>
+                
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="lowercase" checked>
+                        <label for="lowercase">Küçük harfler (a-z)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="uppercase" checked>
+                        <label for="uppercase">Büyük harfler (A-Z)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="numbers" checked>
+                        <label for="numbers">Sayılar (0-9)</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="symbols" checked>
+                        <label for="symbols">Semboller (!@#$)</label>
+                    </div>
+                </div>
+                
+                <button class="btn" onclick="generatePassword()">Şifre Oluştur</button>
+                
+                <div class="loading" id="passwordLoading">
+                    <div class="spinner"></div>
+                    <p>Güvenli şifre oluşturuluyor...</p>
+                </div>
+                
+                <div id="passwordResult" class="result-box">
+                    <div class="generated-password" id="generatedPassword"></div>
+                    <button class="copy-btn" onclick="copyToClipboard('generatedPassword')">Kopyala</button>
+                    <button class="btn" onclick="showSaveForm()" style="margin-top: 10px;">Şifreyi Kaydet</button>
+                    
+                    <div id="savePasswordForm" style="display: none; margin-top: 15px;">
+                        <div class="form-group">
+                            <label for="website">Website/Uygulama</label>
+                            <input type="text" id="website" class="form-control" placeholder="örn: gmail.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="username">Kullanıcı Adı/E-posta</label>
+                            <input type="text" id="username" class="form-control" placeholder="örn: kullanici@email.com">
+                        </div>
+                        <button class="btn" onclick="savePassword()">Kaydet</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Şifre Güçlülük Denetleyicisi -->
+            <div class="tool-card">
+                <h3>Şifre Güçlülük Denetleyicisi</h3>
+                
+                <div class="form-group">
+                    <label for="passwordToCheck">Kontrol Edilecek Şifre</label>
+                    <input type="password" id="passwordToCheck" class="form-control" placeholder="Şifrenizi girin">
+                </div>
+                
+                <button class="btn" onclick="checkPasswordStrength()">Şifre Gücünü Kontrol Et</button>
+                
+                <div class="loading" id="strengthLoading">
+                    <div class="spinner"></div>
+                    <p>Şifre gücü analiz ediliyor...</p>
+                </div>
+                
+                <div id="strengthResult" class="result-box">
+                    <div id="strengthInfo"></div>
+                    <div class="strength-bar">
+                        <div id="strengthBar" class="strength-fill"></div>
+                    </div>
+                    <div id="strengthDetails"></div>
+                </div>
+            </div>
+
+            <!-- Hash Hesaplayıcı -->
+            <div class="tool-card">
+                <h3>Hash Hesaplayıcı</h3>
+                
+                <div class="form-group">
+                    <label for="textToHash">Hash'lenecek Metin</label>
+                    <textarea id="textToHash" class="form-control" rows="3" placeholder="Hash'lemek istediğiniz metni girin"></textarea>
+                </div>
+                
+                <button class="btn" onclick="calculateHash()">Hash Hesapla</button>
+                
+                <div class="loading" id="hashLoading">
+                    <div class="spinner"></div>
+                    <p>Hash değerleri hesaplanıyor...</p>
+                </div>
+                
+                <div id="hashResult" class="result-box">
+                    <div id="hashValues" class="hash-results"></div>
+                </div>
+            </div>
+
+            <!-- Şifre Yöneticisi -->
+            <div class="tool-card">
+                <h3>Kaydedilmiş Şifreler</h3>
+                
+                <button class="btn" onclick="loadPasswords()">Şifreleri Yükle</button>
+                
+                <div class="loading" id="passwordsLoading">
+                    <div class="spinner"></div>
+                    <p>Kaydedilmiş şifreler yükleniyor...</p>
+                </div>
+                
+                <div id="passwordsResult" class="result-box">
+                    <div id="passwordsList" class="password-list"></div>
+                </div>
+            </div>
+
+            <!-- Şifre İhlal Kontrolü -->
+            <div class="tool-card">
+                <h3>Şifre İhlal Kontrolü</h3>
+                
+                <div class="form-group">
+                    <label for="passwordToBreach">Kontrol Edilecek Şifre</label>
+                    <input type="password" id="passwordToBreach" class="form-control" placeholder="İhlal kontrolü yapılacak şifre">
+                </div>
+                
+                <button class="btn" onclick="checkPasswordBreach()">İhlal Durumunu Kontrol Et</button>
+                
+                <div class="loading" id="breachLoading">
+                    <div class="spinner"></div>
+                    <p>Şifre ihlal veritabanları kontrol ediliyor...</p>
+                </div>
+                
+                <div id="breachResult" class="result-box">
+                    <div id="breachInfo"></div>
+                </div>
+            </div>
+
+            <!-- E-posta İhlal Kontrolü -->
+            <div class="tool-card">
+                <h3>E-posta İhlal Kontrolü</h3>
+                
+                <div class="form-group">
+                    <label for="emailToCheck">E-posta Adresi</label>
+                    <input type="email" id="emailToCheck" class="form-control" placeholder="ornek@email.com">
+                </div>
+                
+                <button class="btn" onclick="checkEmailBreach()">İhlal Durumunu Kontrol Et</button>
+                
+                <div class="loading" id="emailLoading">
+                    <div class="spinner"></div>
+                    <p>E-posta ihlal durumu kontrol ediliyor...</p>
+                </div>
+                
+                <div id="emailResult" class="result-box">
+                    <div id="emailBreachInfo"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2024 Siber Güvenlik Denetleyicisi - Beyazıt tarafından yapıldı</p>
+            <p>Güvenliğiniz bizim önceliğimizdir 🔒</p>
+        </div>
+    </div>
+
+    <script>
+        // Şifre oluşturma fonksiyonu
+        async function generatePassword() {
+            const length = document.getElementById('passwordLength').value;
+            const lowercase = document.getElementById('lowercase').checked;
+            const uppercase = document.getElementById('uppercase').checked;
+            const numbers = document.getElementById('numbers').checked;
+            const symbols = document.getElementById('symbols').checked;
+
+            try {
+                const response = await fetch('/api/generate-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        length: parseInt(length),
+                        lowercase: lowercase,
+                        uppercase: uppercase,
+                        numbers: numbers,
+                        symbols: symbols
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('generatedPassword').textContent = data.password;
+                    document.getElementById('passwordResult').style.display = 'block';
+                    document.getElementById('passwordResult').className = 'result-box result-success';
+                } else {
+                    showError('passwordResult', data.error);
+                }
+            } catch (error) {
+                showError('passwordResult', 'Şifre oluşturulurken hata oluştu.');
+            }
+        }
+
+        // Şifre gücü kontrolü
+        async function checkPasswordStrength() {
+            const password = document.getElementById('passwordToCheck').value;
+            
+            if (!password) {
+                showError('strengthResult', 'Lütfen bir şifre girin.');
+                return;
+            }
+
+            document.getElementById('strengthLoading').style.display = 'block';
+            document.getElementById('strengthResult').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/check-strength', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ password: password })
+                });
+
+                const data = await response.json();
+                
+                document.getElementById('strengthLoading').style.display = 'none';
+                
+                if (response.ok) {
+                    displayPasswordStrength(data);
+                } else {
+                    showError('strengthResult', data.error);
+                }
+            } catch (error) {
+                document.getElementById('strengthLoading').style.display = 'none';
+                showError('strengthResult', 'Şifre gücü kontrol edilirken hata oluştu.');
+            }
+        }
+
+        // Şifre gücü sonucunu göster
+        function displayPasswordStrength(data) {
+            const strengthInfo = document.getElementById('strengthInfo');
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthDetails = document.getElementById('strengthDetails');
+            
+            let html = '<p><strong>Puan:</strong> ' + data.score + '/100</p>';
+            html += '<p><strong>Seviye:</strong> ' + data.strength_level + '</p>';
+            html += '<p><strong>Uzunluk:</strong> ' + data.length + ' karakter</p>';
+            html += '<p><strong>Entropy:</strong> ' + data.entropy + ' bit</p>';
+            
+            if (data.is_breached) {
+                html += '<p style="color: #dc3545;"><strong>⚠️ UYARI:</strong> ' + data.breach_message + '</p>';
+            } else {
+                html += '<p style="color: #28a745;"><strong>✅</strong> ' + data.breach_message + '</p>';
+            }
+            
+            strengthInfo.innerHTML = html;
+            
+            // Güç çubuğunu güncelle
+            const percentage = data.score;
+            strengthBar.style.width = percentage + '%';
+            
+            if (percentage < 20) {
+                strengthBar.className = 'strength-fill strength-very-weak';
+            } else if (percentage < 40) {
+                strengthBar.className = 'strength-fill strength-weak';
+            } else if (percentage < 60) {
+                strengthBar.className = 'strength-fill strength-medium';
+            } else if (percentage < 80) {
+                strengthBar.className = 'strength-fill strength-strong';
+            } else {
+                strengthBar.className = 'strength-fill strength-very-strong';
+            }
+            
+            // Detayları göster
+            let detailsHtml = '<h4>Güçlü Yönler:</h4><ul>';
+            data.strengths.forEach(strength => {
+                detailsHtml += '<li>✅ ' + strength + '</li>';
+            });
+            detailsHtml += '</ul>';
+            
+            if (data.improvements.length > 0) {
+                detailsHtml += '<h4>İyileştirme Önerileri:</h4><ul>';
+                data.improvements.forEach(improvement => {
+                    detailsHtml += '<li>💡 ' + improvement + '</li>';
+                });
+                detailsHtml += '</ul>';
+            }
+            
+            strengthDetails.innerHTML = detailsHtml;
+            
+            document.getElementById('strengthResult').style.display = 'block';
+            document.getElementById('strengthResult').className = 'result-box result-success';
+        }
+
+        // Hash hesaplama
+        async function calculateHash() {
+            const text = document.getElementById('textToHash').value;
+            
+            if (!text) {
+                showError('hashResult', 'Lütfen hash\'lenecek metni girin.');
+                return;
+            }
+
+            document.getElementById('hashLoading').style.display = 'block';
+            document.getElementById('hashResult').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/calculate-hash', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                const data = await response.json();
+                
+                document.getElementById('hashLoading').style.display = 'none';
+                
+                if (response.ok) {
+                    displayHashResults(data);
+                } else {
+                    showError('hashResult', data.error);
+                }
+            } catch (error) {
+                document.getElementById('hashLoading').style.display = 'none';
+                showError('hashResult', 'Hash hesaplanırken hata oluştu.');
+            }
+        }
+
+        // Hash sonuçlarını göster
+        function displayHashResults(data) {
+            const hashValues = document.getElementById('hashValues');
+            
+            let html = '';
+            html += '<div class="hash-item">';
+            html += '<div><strong>MD5:</strong><br><span class="hash-value">' + data.md5 + '</span></div>';
+            html += '<button class="copy-btn" onclick="copyHashValue(\'' + data.md5 + '\')">Kopyala</button>';
+            html += '</div>';
+            
+            html += '<div class="hash-item">';
+            html += '<div><strong>SHA-1:</strong><br><span class="hash-value">' + data.sha1 + '</span></div>';
+            html += '<button class="copy-btn" onclick="copyHashValue(\'' + data.sha1 + '\')">Kopyala</button>';
+            html += '</div>';
+            
+            html += '<div class="hash-item">';
+            html += '<div><strong>SHA-256:</strong><br><span class="hash-value">' + data.sha256 + '</span></div>';
+            html += '<button class="copy-btn" onclick="copyHashValue(\'' + data.sha256 + '\')">Kopyala</button>';
+            html += '</div>';
+            
+            html += '<div class="hash-item">';
+            html += '<div><strong>SHA-512:</strong><br><span class="hash-value">' + data.sha512 + '</span></div>';
+            html += '<button class="copy-btn" onclick="copyHashValue(\'' + data.sha512 + '\')">Kopyala</button>';
+            html += '</div>';
+            
+            hashValues.innerHTML = html;
+            document.getElementById('hashResult').style.display = 'block';
+            document.getElementById('hashResult').className = 'result-box result-success';
+        }
+
+        // Şifre kaydetme formunu göster
+        function showSaveForm() {
+            document.getElementById('savePasswordForm').style.display = 'block';
+        }
+
+        // Şifre kaydet
+        async function savePassword() {
+            const website = document.getElementById('website').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('generatedPassword').textContent;
+
+            if (!website || !username || !password) {
+                alert('Lütfen tüm alanları doldurun.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/save-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ website, username, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Şifre başarıyla kaydedildi!');
+                    document.getElementById('website').value = '';
+                    document.getElementById('username').value = '';
+                    document.getElementById('savePasswordForm').style.display = 'none';
+                } else {
+                    alert('Hata: ' + data.error);
+                }
+            } catch (error) {
+                alert('Şifre kaydedilirken hata oluştu.');
+            }
+        }
+
+        // Kaydedilmiş şifreleri yükle
+        async function loadPasswords() {
+            document.getElementById('passwordsLoading').style.display = 'block';
+            document.getElementById('passwordsResult').style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/list-passwords');
+                const data = await response.json();
+                
+                document.getElementById('passwordsLoading').style.display = 'none';
+                
+                if (response.ok) {
+                    displayPasswords(data.passwords);
+                } else {
+                    showError('passwordsResult', data.error);
+                }
+            } catch (error) {
+                document.getElementById('passwordsLoading').style.display = 'none';
+                showError('passwordsResult', 'Şifreler yüklenirken hata oluştu.');
+            }
+        }
+
+        // Şifreleri göster
+        function displayPasswords(passwords) {
+            const passwordsList = document.getElementById('passwordsList');
+            
+            if (passwords.length === 0) {
+                passwordsList.innerHTML = '<p>Kaydedilmiş şifre bulunamadı.</p>';
+            } else {
+                let html = '';
+                passwords.forEach(pwd => {
+                    html += '<div class="password-item">';
+                    html += '<div class="password-info">';
+                    html += '<div class="password-website">' + pwd.website + '</div>';
+                    html += '<div class="password-username">' + pwd.username + '</div>';
+                    html += '<div class="password-date">' + pwd.date + '</div>';
+                    html += '</div>';
+                    html += '<div>';
+                    html += '<button class="copy-btn" onclick="copyText(\'' + pwd.password + '\')" style="margin-right: 5px;">Şifreyi Kopyala</button>';
+                    html += '</div>';
+                    html += '</div>';
+                });
+                passwordsList.innerHTML = html;
+            }
+
+            document.getElementById('passwordsResult').style.display = 'block';
+            document.getElementById('passwordsResult').className = 'result-box result-success';
+        }
+
+        // Şifre ihlal kontrolü
+        async function checkPasswordBreach() {
+            const password = document.getElementById('passwordToBreach').value;
+            
+            if (!password) {
+                showError('breachResult', 'Lütfen bir şifre girin.');
+                return;
+            }
+
+            document.getElementById('breachLoading').style.display = 'block';
+            document.getElementById('breachResult').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/check-password-breach', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ password: password })
+                });
+
+                const data = await response.json();
+                
+                document.getElementById('breachLoading').style.display = 'none';
+                
+                if (response.ok) {
+                    displayBreachResult(data);
+                } else {
+                    showError('breachResult', data.error);
+                }
+            } catch (error) {
+                document.getElementById('breachLoading').style.display = 'none';
+                showError('breachResult', 'İhlal kontrolü sırasında hata oluştu.');
+            }
+        }
+
+        // İhlal sonucunu göster
+        function displayBreachResult(data) {
+            const breachInfo = document.getElementById('breachInfo');
+            let html = '';
+            
+            if (data.is_breached) {
+                html += '<h4 style="color: #dc3545;">⚠️ UYARI: Şifreniz ' + data.breach_count + ' kez ihlal edilmiş!</h4>';
+                html += '<p style="color: #dc3545;">' + data.message + '</p>';
+                html += '<div style="margin-top: 15px; padding: 15px; background: #fff5f5; border-radius: 8px;">';
+                html += '<h5>🔒 Güvenlik Önerileri:</h5>';
+                html += '<ul>';
+                html += '<li>Bu şifreyi derhal değiştirin</li>';
+                html += '<li>Benzersiz ve güçlü bir şifre oluşturun</li>';
+                html += '<li>İki faktörlü kimlik doğrulamayı etkinleştirin</li>';
+                html += '<li>Şifre yöneticisi kullanmayı düşünün</li>';
+                html += '</ul>';
+                html += '</div>';
+            } else {
+                html += '<h4 style="color: #28a745;">✅ İyi haber! Şifreniz bilinen ihlallerde bulunamadı.</h4>';
+                html += '<p style="color: #28a745;">' + data.message + '</p>';
+            }
+            
+            breachInfo.innerHTML = html;
+            document.getElementById('breachResult').style.display = 'block';
+            document.getElementById('breachResult').className = data.is_breached ? 'result-box result-danger' : 'result-box result-success';
+        }
+
+        // E-posta ihlal kontrolü
+        async function checkEmailBreach() {
+            const email = document.getElementById('emailToCheck').value;
+            
+            if (!email) {
+                showError('emailResult', 'Lütfen bir e-posta adresi girin.');
+                return;
+            }
+
+            document.getElementById('emailLoading').style.display = 'block';
+            document.getElementById('emailResult').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/check-email-breach', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email })
+                });
+
+                const data = await response.json();
+                
+                document.getElementById('emailLoading').style.display = 'none';
+                
+                if (response.ok) {
+                    displayEmailBreachResult(data);
+                } else {
+                    showError('emailResult', data.error);
+                }
+            } catch (error) {
+                document.getElementById('emailLoading').style.display = 'none';
+                showError('emailResult', 'E-posta kontrolü sırasında hata oluştu.');
+            }
+        }
+
+        // E-posta ihlal sonucunu göster
+        function displayEmailBreachResult(data) {
+            const emailBreachInfo = document.getElementById('emailBreachInfo');
+            let html = '';
+
+            if (data.breach_count > 0) {
+                html += '<h4 style="color: #dc3545;">⚠️ UYARI: E-postanız ' + data.breach_count + ' veri ihlalinde bulundu!</h4>';
+                html += '<div style="margin-top: 15px;">';
+                data.breaches.forEach(breach => {
+                    html += '<div class="breach-item">';
+                    html += '<div class="breach-name">' + breach.name + '</div>';
+                    html += '<div class="breach-date">Tarih: ' + breach.date + '</div>';
+                    html += '<div class="breach-description">' + breach.description + '</div>';
+                    if (breach.data_classes.length > 0) {
+                        html += '<div style="margin-top: 5px;"><strong>Ele geçirilen veri:</strong> ' + breach.data_classes.join(', ') + '</div>';
+                    }
+                    html += '</div>';
+                });
+                html += '</div>';
+            } else {
+                html += '<h4 style="color: #28a745;">✅ İyi haber! E-postanız bilinen hiçbir veri ihlalinde bulunamadı.</h4>';
+            }
+
+            if (data.paste_count > 0) {
+                html += '<h5 style="color: #ffc107; margin-top: 20px;">⚠️ E-postanız ' + data.paste_count + ' paste\'te bulundu!</h5>';
+                data.pastes.forEach(paste => {
+                    html += '<p><strong>' + paste.source + '</strong> - ' + paste.date;
+                    if (paste.title) {
+                        html += ' (' + paste.title + ')';
+                    }
+                    html += '</p>';
+                });
+            }
+
+            html += '<div style="margin-top: 20px; padding: 15px; background: #e3f2fd; border-radius: 8px;">';
+            html += '<h5>🔒 Güvenlik Önerileri:</h5>';
+            html += '<ul>';
+            html += '<li>Her website/hizmet için benzersiz şifreler kullanın</li>';
+            html += '<li>Mevcut olduğu yerlerde iki faktörlü kimlik doğrulamayı etkinleştirin</li>';
+            html += '<li>Hesaplarınızı düzenli olarak şüpheli aktivite için izleyin</li>';
+            html += '<li>Şifre yöneticisi kullanmayı düşünün</li>';
+            html += '</ul>';
+            html += '</div>';
+
+            emailBreachInfo.innerHTML = html;
+            document.getElementById('emailResult').style.display = 'block';
+            document.getElementById('emailResult').className = data.breach_count > 0 ? 'result-box result-danger' : 'result-box result-success';
+        }
+
+        // Yardımcı fonksiyonlar
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = '<p style="color: #dc3545;">❌ ' + message + '</p>';
+            element.style.display = 'block';
+            element.className = 'result-box result-danger';
+        }
+
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const text = element.textContent;
+            copyText(text);
+        }
+
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('Panoya kopyalandı!');
+            }).catch(() => {
+                alert('Panoya kopyalama başarısız oldu.');
+            });
+        }
+
+        function copyHashValue(value) {
+            navigator.clipboard.writeText(value).then(() => {
+                showNotification('Hash değeri panoya kopyalandı!');
+            }).catch(() => {
+                alert('Panoya kopyalama başarısız oldu.');
+            });
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #28a745; color: white; padding: 10px 20px; border-radius: 5px; z-index: 1000; animation: fadeInOut 2s ease-in-out;';
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                if (document.body.contains(notification)) {
+                    document.body.removeChild(notification);
+                }
+            }, 2000);
+        }
+
+        // CSS animasyonu ekle
+        const style = document.createElement('style');
+        style.textContent = '@keyframes fadeInOut { 0% { opacity: 0; transform: translateY(-20px); } 20%, 80% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-20px); } }';
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
